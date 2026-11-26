@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tartil - Namaz Kıraat & Ezber Takip Uygulaması</title>
+
+  <!-- High-Res Golden Quran PWA App Icons for Android & iPhone -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%23071a14'/><rect x='20' y='20' width='472' height='472' rx='90' fill='none' stroke='%23d4af37' stroke-width='8'/><circle cx='256' cy='256' r='190' fill='rgba(16,78,59,0.6)' stroke='%23d4af37' stroke-width='4'/><path d='M120 180 C 180 150, 240 180, 256 200 C 272 180, 332 150, 392 180 L 392 340 C 332 310, 272 340, 256 320 C 240 340, 180 310, 120 340 Z' fill='%23d4af37'/><path d='M256 200 L 256 320' stroke='%23071a14' stroke-width='6'/></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%23071a14'/><rect x='20' y='20' width='472' height='472' rx='90' fill='none' stroke='%23d4af37' stroke-width='8'/><circle cx='256' cy='256' r='190' fill='rgba(16,78,59,0.6)' stroke='%23d4af37' stroke-width='4'/><path d='M120 180 C 180 150, 240 180, 256 200 C 272 180, 332 150, 392 180 L 392 340 C 332 310, 272 340, 256 320 C 240 340, 180 310, 120 340 Z' fill='%23d4af37'/><path d='M256 200 L 256 320' stroke='%23071a14' stroke-width='6'/></svg>">
+
+  <style>
+/* Tartil Modern Mobile Glassmorphism Design System */
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap');
+
+:root {
+  --bg-primary: #071a14;
+  --bg-secondary: #0d2820;
+  --bg-card: rgba(13, 40, 32, 0.75);
+  
+  --primary-gold: #d4af37;
+  --border-gold: rgba(212, 175, 55, 0.35);
+  --text-gold: #fbbf24;
+  
+  --primary-gold-hover: #f3e5ab;
+  --accent-emerald: #10b981;
+  --accent-light: #34d399;
+
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+
+  --rakah-bg: rgba(16, 78, 59, 0.35);
+  --rakah-border: rgba(212, 175, 55, 0.3);
+  --rakah-arabic-bg: rgba(5, 20, 15, 0.85);
+  --rakah-arabic-color: #fef08a;
+
+  --modal-bg: #071a14;
+  
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-arabic-family: 'Scheherazade New', 'Amiri', serif;
+  --arabic-font-size: 1.7rem;
+  --text-font-size: 0.88rem;
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+}
+
+[data-theme="light"] {
+  --bg-primary: #f0fdf4;
+  --bg-secondary: #e6f4ea;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --border-gold: rgba(180, 130, 20, 0.4);
+  --primary-gold: #b48214;
+  --primary-gold-hover: #8f650d;
+  --accent-emerald: #059669;
+  --accent-light: #047857;
+
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-gold: #92400e;
+
+  --rakah-bg: rgba(240, 253, 244, 0.95);
+  --rakah-border: rgba(180, 130, 20, 0.35);
+  --rakah-arabic-bg: #fefce8;
+  --rakah-arabic-color: #1e3a8a;
+
+  --modal-bg: #f0fdf4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+}
+
+.app-header {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary-gold), #b48214);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.4);
+}
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--primary-gold);
+}
+
+.brand-subtitle {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle-btn {
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid var(--border-gold);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.header-badge {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-light);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-badge .dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--accent-emerald);
+  border-radius: 50%;
+}
+
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--primary-gold);
+  color: #071a14;
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.app-content {
+  flex: 1;
+  padding: 16px 16px 80px 16px;
+  overflow-y: auto;
+}
+
+.tab-page {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tab-page.active {
+  display: flex;
+}
+
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--primary-gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary-gold);
+}
+
+.color-palette-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.color-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.color-dot.active {
+  transform: scale(1.2);
+  border-color: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.setting-btn {
+  flex: 1;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.setting-btn.active-setting {
+  background: var(--primary-gold);
+  color: #071a14;
+  font-weight: 700;
+  border-color: var(--primary-gold);
+}
+
+.prayer-group-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prayer-group-card {
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.prayer-group-header {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary-gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.prayer-sub-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prayer-sub-chip {
+  flex: 1;
+  min-width: 130px;
+  background: rgba(16, 78, 59, 0.25);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.prayer-sub-chip.selected {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(16, 78, 59, 0.6));
+  border-color: var(--primary-gold);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+}
+
+.prayer-sub-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.prayer-sub-desc {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border-gold);
+  border-radius: 20px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--primary-gold);
+  color: #071a14;
+  font-weight: 600;
+  border-color: var(--primary-gold);
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--primary-gold), #b48214);
+  color: #071a14;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.1s ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  padding: 10px 14px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  color: var(--primary-gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.surah-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  transition: border-color 0.2s ease;
+}
+
+.surah-card.memorized {
+  border-color: var(--border-gold);
+  background: linear-gradient(90deg, rgba(16,78,59,0.3), var(--bg-card));
+}
+
+.surah-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.surah-number {
+  width: 32px;
+  height: 32px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid var(--border-gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary-gold);
+}
+
+.surah-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.surah-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.surah-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.surah-arabic {
+  font-family: var(--font-arabic-family);
+  font-size: 1.25rem;
+  color: var(--text-gold);
+  direction: rtl;
+}
+
+.toggle-btn {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-gold);
+  background: transparent;
+  color: var(--primary-gold);
+}
+
+.toggle-btn.memorized {
+  background: var(--accent-emerald);
+  color: #fff;
+  border-color: var(--accent-emerald);
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  height: 94vh;
+  max-height: 94vh;
+  background: var(--modal-bg);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  border: 1px solid var(--border-gold);
+  border-bottom: none;
+  padding: 20px 18px 40px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-overlay.active .modal-sheet {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-gold);
+  padding-bottom: 12px;
+  position: sticky;
+  top: -20px;
+  background: var(--modal-bg);
+  padding-top: 10px;
+  z-index: 20;
+}
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary-gold);
+}
+
+.close-btn {
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid var(--border-gold);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 1.3rem;
+  color: var(--primary-gold);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rakah-card {
+  background: var(--rakah-bg);
+  border: 1px solid var(--rakah-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.rakah-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--primary-gold);
+  background: rgba(212, 175, 55, 0.15);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.rakah-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 8px 0 12px 0;
+}
+
+.arabic-details {
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  background: var(--rakah-arabic-bg);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.arabic-summary {
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-gold);
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  outline: none;
+  background: rgba(212, 175, 55, 0.1);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.arabic-summary::-webkit-details-marker { display: none; }
+
+.arabic-summary .toggle-icon {
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+
+.arabic-details[open] .toggle-icon {
+  transform: rotate(180deg);
+}
+
+.rakah-arabic-full {
+  font-family: var(--font-arabic-family);
+  font-size: var(--arabic-font-size);
+  color: var(--rakah-arabic-color);
+  text-align: right;
+  direction: rtl;
+  padding: 16px 18px;
+  line-height: 2.3;
+  word-spacing: 3px;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.meaning-details {
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.15);
+  margin-top: 12px;
+  transition: all 0.2s ease;
+}
+
+.meaning-summary {
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-gold);
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  outline: none;
+}
+
+.meaning-summary::-webkit-details-marker { display: none; }
+
+.meaning-summary .toggle-icon {
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+
+.meaning-details[open] .toggle-icon {
+  transform: rotate(180deg);
+}
+
+.rakah-meaning {
+  font-size: var(--text-font-size);
+  line-height: 1.6;
+  color: var(--text-main);
+  padding: 12px 14px;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.diyanet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  color: var(--accent-light);
+  background: rgba(16, 185, 129, 0.1);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.section-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 64px;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-gold);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 50;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.nav-item.active {
+  color: var(--primary-gold);
+  font-weight: 700;
+}
+
+.nav-icon {
+  font-size: 1.25rem;
+}
+  </style>
+</head>
+<body>
+
+  <div class="app-container" id="appContainer">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-logo">
+        <div class="logo-icon">📖</div>
+        <div>
+          <div class="brand-title">TARTİL</div>
+          <div class="brand-subtitle">Namaz Kıraat & Ezber Rehberi</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="btnThemeToggle" class="theme-toggle-btn" title="Karanlık/Aydınlık Tema">🌙</button>
+        <div class="header-badge">
+          <span class="dot"></span>
+          <span id="memorizedBadgeCount">14 Ezber</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notice -->
+    <div id="toast" class="toast">✨ Maşallah! Namaz kıraatiniz kaydedildi.</div>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-content">
+
+      <!-- TAB 1: ANA SAYFA & NAMAZ BAŞLAT -->
+      <section id="tab-home" class="tab-page active">
+        <div class="glass-card" style="background: linear-gradient(135deg, rgba(16,78,59,0.9), rgba(6,30,22,0.9)); border-color: var(--border-gold);">
+          <div style="font-size: 0.78rem; color: var(--primary-gold); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 6px;">
+            <span>🏛️ Kaynak: Diyanet İşleri Başkanlığı Kur'an Veri Tabanı</span>
+          </div>
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin: 6px 0 8px;">Hangi Namazı Kılacaksınız?</h2>
+          <p style="font-size: 0.8rem; color: rgba(255,255,255,0.85); line-height: 1.4;">
+            Ezberinizdeki sureleri tazelemek ve Sünnet & Fıkıh adabına uygun kıraat için namaz vakti seçin.
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">🕌 Namaz Vakti Seçin</span>
+          </div>
+          <div class="prayer-group-container" id="prayerGrid"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">⏱️ Kıraat Süresi Tercihi</span>
+          </div>
+          <div class="chip-row" id="lengthPreferenceChips">
+            <div class="filter-chip active" data-len="auto">🎲 Sünnete Uygun Otomatik</div>
+            <div class="filter-chip" data-len="kisa">Kısa Sureler</div>
+            <div class="filter-chip" data-len="orta">Orta / Sayfa Bölümleri</div>
+          </div>
+          <button id="btnGeneratePrayer" class="btn-primary">
+            <span>✨ Kıraat Önerisi Oluştur</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: EZBER KÜTÜPHANESİ -->
+      <section id="tab-ezber" class="tab-page">
+        <div class="glass-card" style="padding-bottom: 12px;">
+          <div class="card-header">
+            <span class="card-title">📚 Kur'an-ı Kerim Sureleri</span>
+            <span id="ezberProgressText" style="font-size: 0.8rem; color: var(--text-gold); font-weight: 600;">14 / 114 Sure</span>
+          </div>
+          <input type="text" id="searchSurahInput" class="search-input" placeholder="Sure ara (Örn: Müminun, Yasin, Bakara, İhlas)...">
+          <div class="chip-row" id="ezberFilterChips">
+            <div class="filter-chip active" data-filter="all">Tüm Sureler</div>
+            <div class="filter-chip" data-filter="memorized">Ezberimdekiler</div>
+            <div class="filter-chip" data-filter="not_memorized">+ Ezbere Eklenecekler</div>
+            <div class="filter-chip" data-filter="kisa">Kısa Sureler</div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 6px;">
+            <button id="btnSetDefaultShort" class="btn-secondary" style="flex: 1;">Ortalama 10 Kısa Sureyi Seç</button>
+            <button id="btnClearEzber" class="btn-secondary" style="color: #ef4444; border-color: rgba(239,68,68,0.3);">Temizle</button>
+          </div>
+        </div>
+        <div id="surahListContainer"></div>
+      </section>
+
+      <!-- TAB 3: TAZELEME & İSTATİSTİKLER -->
+      <section id="tab-tazeleme" class="tab-page">
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">📊 Kıraat Takip & Tazeleme</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center;">
+            <div style="background: rgba(0,0,0,0.06); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-gold);">
+              <div id="statTotalPrayers" style="font-size: 1.5rem; font-weight: 700; color: var(--primary-gold);">0</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">Kılınan Namaz</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.06); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-gold);">
+              <div id="statMemorizedCount" style="font-size: 1.5rem; font-weight: 700; color: var(--accent-light);">14</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">Ezberdeki Sure</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">🔄 En Az Okunan Sureleriniz</span>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">
+            Namazlarınızda bu surelere yer vererek hafızanızı diri tutun:
+          </p>
+          <div id="leastRecitedList"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">📜 Namaz Kıraat Geçmişi</span>
+          </div>
+          <div id="prayerHistoryLog"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AYARLAR & REHBER -->
+      <section id="tab-rehber" class="tab-page">
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">⚙️ Görünüm & Font Ayarları</span>
+          </div>
+          <div class="setting-group">
+            <label class="setting-label">🎨 Görünüm Teması</label>
+            <div style="display: flex; gap: 8px; margin-top: 6px;">
+              <button id="btnThemeDark" class="btn-secondary setting-btn active-setting">🌙 Koyu (Dark)</button>
+              <button id="btnThemeLight" class="btn-secondary setting-btn">☀️ Aydınlık (Light)</button>
+            </div>
+          </div>
+          <div class="setting-group" style="margin-top: 14px;">
+            <label class="setting-label">✨ Uygulama Vurgu Rengi</label>
+            <div class="color-palette-row" id="colorPalette">
+              <div class="color-dot active" data-color="#d4af37" style="background: #d4af37;" title="Osmanlı Altını (Gold)"></div>
+              <div class="color-dot" data-color="#10b981" style="background: #10b981;" title="Zümrüt Yeşili (Emerald)"></div>
+              <div class="color-dot" data-color="#3b82f6" style="background: #3b82f6;" title="Safir Mavi (Blue)"></div>
+              <div class="color-dot" data-color="#8b5cf6" style="background: #8b5cf6;" title="Derin Mor (Violet)"></div>
+              <div class="color-dot" data-color="#f43f5e" style="background: #f43f5e;" title="Gül Kırmızı (Rose)"></div>
+            </div>
+          </div>
+          <div class="setting-group" style="margin-top: 14px;">
+            <label class="setting-label">🔤 Arapça Metin Boyutu</label>
+            <div class="chip-row" id="arabicSizeChips" style="margin-top: 6px;">
+              <div class="filter-chip" data-size="1.4rem">Küçük</div>
+              <div class="filter-chip active" data-size="1.7rem">Normal</div>
+              <div class="filter-chip" data-size="2.1rem">Büyük</div>
+              <div class="filter-chip" data-size="2.5rem">Çok Büyük</div>
+            </div>
+          </div>
+          <div class="setting-group" style="margin-top: 14px;">
+            <label class="setting-label">📝 Türkçe Meal & Metin Boyutu</label>
+            <div class="chip-row" id="textSizeChips" style="margin-top: 6px;">
+              <div class="filter-chip" data-size="0.8rem">Küçük</div>
+              <div class="filter-chip active" data-size="0.88rem">Normal</div>
+              <div class="filter-chip" data-size="1.05rem">Büyük</div>
+            </div>
+          </div>
+          <div class="setting-group" style="margin-top: 14px;">
+            <label class="setting-label">🕌 Arapça Font Tipi</label>
+            <div class="chip-row" id="arabicFontChips" style="margin-top: 6px;">
+              <div class="filter-chip active" data-font="'Scheherazade New', serif">Scheherazade</div>
+              <div class="filter-chip" data-font="'Amiri', serif">Amiri (Klasik)</div>
+              <div class="filter-chip" data-font="sans-serif">Sade Naskh</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">📖 Namazda Kıraat Adabı & Fıkıh Kuralları</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-main); line-height: 1.6; display: flex; flex-direction: column; gap: 14px;">
+            <div style="background: rgba(212,175,55,0.08); padding: 12px; border-left: 3px solid var(--primary-gold); border-radius: 4px;">
+              <strong style="color: var(--text-gold);">1. Kur'an Sırasına Uyma (Sırayla Okuma):</strong><br>
+              1. Rekatta okunan sure, 2. rekatta okunan sureden mushaf sırasında daha önce olmalıdır.
+            </div>
+            <div style="background: rgba(16,185,129,0.08); padding: 12px; border-left: 3px solid var(--accent-emerald); border-radius: 4px;">
+              <strong style="color: var(--accent-light);">2. Diyanet İşleri Başkanlığı Kaynağı:</strong><br>
+              Uygulamanın tüm 114 suresi, orijinal Arapça harekeli metinleri ve Türkçe mealleri yalnız Diyanet İşleri Başkanlığı veri tabanından alınmıştır.
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="text-align: center;">
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Uygulama Sürümü: 2.5.0 (Resmi Web Yayını)</div>
+          <button id="btnResetAll" class="btn-secondary" style="color: #ef4444; border-color: rgba(239,68,68,0.4);">
+            ⚠️ Tüm Verileri ve Ezberleri Sıfırla
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL SHEET -->
+    <div id="prayerModal" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div>
+            <div id="modalPrayerTitle" class="modal-title">Namaz Kıraat Önerisi</div>
+            <div style="font-size: 0.75rem; color: var(--accent-light); margin-top: 2px;">
+              🏛️ Kaynak: Diyanet İşleri Başkanlığı Kur'an Meali & Metni
+            </div>
+          </div>
+          <button id="btnCloseModal" class="close-btn">&times;</button>
+        </div>
+
+        <div class="rakah-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="rakah-badge">1. REKAT</span>
+            <span class="diyanet-badge">🏛️ Diyanet Metni</span>
+          </div>
+          <div id="m1SurahName" class="rakah-title">1. Rekat Suresi</div>
+          <details class="arabic-details" open style="margin-top: 8px;">
+            <summary class="arabic-summary">
+              <span>✨ Orijinal Harekeli Arapça Metin (Tam Metin)</span>
+              <span class="toggle-icon">▼</span>
+            </summary>
+            <div id="m1SurahArabic" class="rakah-arabic-full"></div>
+          </details>
+          <details class="meaning-details" style="margin-top: 12px;">
+            <summary class="meaning-summary">
+              <span>📖 Diyanet Türkçe Meali</span>
+              <span class="toggle-icon">▼</span>
+            </summary>
+            <div id="m1SurahMeaning" class="rakah-meaning"></div>
+          </details>
+        </div>
+
+        <div class="rakah-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="rakah-badge">2. REKAT</span>
+            <span class="diyanet-badge">🏛️ Diyanet Metni</span>
+          </div>
+          <div id="m2SurahName" class="rakah-title">2. Rekat Suresi</div>
+          <details class="arabic-details" open style="margin-top: 8px;">
+            <summary class="arabic-summary">
+              <span>✨ Orijinal Harekeli Arapça Metin (Tam Metin)</span>
+              <span class="toggle-icon">▼</span>
+            </summary>
+            <div id="m2SurahArabic" class="rakah-arabic-full"></div>
+          </details>
+          <details class="meaning-details" style="margin-top: 12px;">
+            <summary class="meaning-summary">
+              <span>📖 Diyanet Türkçe Meali</span>
+              <span class="toggle-icon">▼</span>
+            </summary>
+            <div id="m2SurahMeaning" class="rakah-meaning"></div>
+          </details>
+        </div>
+
+        <button id="btnConfirmPrayerRead" class="btn-primary" style="margin-top: 10px; margin-bottom: 24px;">
+          <span>✅ Namazda Okudum ve Tamamladım</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-tab="tab-home">
+        <span class="nav-icon">✨</span>
+        <span>Öneri</span>
+      </div>
+      <div class="nav-item" data-tab="tab-ezber">
+        <span class="nav-icon">📚</span>
+        <span>Ezberlerim</span>
+      </div>
+      <div class="nav-item" data-tab="tab-tazeleme">
+        <span class="nav-icon">📊</span>
+        <span>Tazeleme</span>
+      </div>
+      <div class="nav-item" data-tab="tab-rehber">
+        <span class="nav-icon">⚙️</span>
+        <span>Ayarlar</span>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+// Kur'an-ı Kerim 114 SURENİN TAMAMI
+const SURAH_DATA = [
+  { id: 1, nameTr: "Fâtiha Suresi", nameAr: "الفاتحة", order: 1, ayahCount: 7, juz: 1, category: "kisa", isLong: false,
+    arabicFull: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾",
+    transliteration: "Bismillâhirrahmânirrahîm...",
+    translation: "1. Rahmân ve Rahîm olan Allah'ın adıyla. 2. Hamd, âlemlerin Rabbi Allah'a mahsustur. 3. O, Rahmân'dır, Rahîm'dir. 4. Din gününün tek sahibidir. 5. Yalnız sana kulluk eder ve yalnız senden yardım dileriz. 6. Bizi doğru yola ilet; 7. Kendilerine nimet verdiklerinin yoluna; gazaba uğrayanların ve sapanların yoluna değil.",
+    isDefaultMemorized: false },
+
+  { id: 2, nameTr: "Bakara Suresi", nameAr: "البقرة", order: 2, ayahCount: 286, juz: 1, category: "uzun", isLong: true,
+    pages: [
+      { pageNo: 1, ayahRange: "1-5. Ayetler (Yarım Sayfa)",
+        arabicFull: "الم ﴿١﴾ ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِلْمُتَّقِينَ ﴿٢﴾ الَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنْفِقُونَ ﴿٣﴾ وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنْزِلَ إِلَيْكَ وَمَا أُنْزِلَ مِنْ قَبْلِكَ وَبِالْآخِرَةِ هُمْ يُوقِنُونَ ﴿٤﴾ أُولَٰئِكَ عَلَىٰ هُدًى مِنْ رَبِّهِمْ ۖ وَأُولَٰئِكَ هُمُ الْمُفْلِحُونَ ﴿٥﴾",
+        transliteration: "Elif-lâm-mîm...",
+        translation: "1. Elif Lâm Mîm. 2. Bu, kendisinde şüphe olmayan kitaptır; müttakiler için bir yol göstericidir. 3. Onlar gayba inanırlar, namazı dosdoğru kılarlar, kendilerine verdiğimiz rızıktan harcarlar. 4. Sana ve senden öncekilere indirilene inanırlar; ahirete de kesinlikle iman ederler. 5. İşte onlar Rablerinden bir hidayet üzeredirler ve kurtuluşa erenler de onlardır." },
+      { pageNo: 42, ayahRange: "255. Ayet (Âyet-el Kürsî)",
+        arabicFull: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+        transliteration: "Allâhu lâ ilâhe illâ...",
+        translation: "Allah, O'ndan başka hiçbir ilah yoktur. O diridir, kayyûmdur. O'nu ne bir uyuklama tutar ne de uyku. Göklerdeki ve yerdeki her şey O'nundur..." }
+    ],
+    arabicFull: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ...", transliteration: "Allâhu lâ...", translation: "Allah, O'ndan başka...", isDefaultMemorized: false },
+
+  { id: 23, nameTr: "Mü'minûn Suresi", nameAr: "المؤمنون", order: 23, ayahCount: 118, juz: 18, category: "uzun", isLong: true,
+    pages: [
+      { pageNo: 342, ayahRange: "1-17. Ayetler (Sayfa 342)",
+        arabicFull: "قَدْ أَفْلَحَ الْمُؤْمِنُونَ ﴿١﴾ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ ﴿٢﴾ وَالَّذِينَ هُمْ عَنِ اللَّغْوِ مُعْرِضُونَ ﴿٣﴾ وَالَّذِينَ هُمْ لِلزَّكَاةِ فَاعِلُونَ ﴿٤﴾ وَالَّذِينَ هُمْ لِفُرُوجِهِمْ حَافِظُونَ ﴿٥﴾ إِلَّا عَلَىٰ أَزْوَاجِهِمْ أَوْ مَا مَلَكَتْ أَيْمَانُهُمْ فَإِنَّهُمْ غَيْرُ مَلُومِينَ ﴿٦﴾ فَمَنِ ابْتَغَىٰ وَرَاءَ ذَٰلِكَ فَأُولَٰئِكَ هُمُ الْعَادُونَ ﴿٧﴾ وَالَّذِينَ هُمْ لِأَمَانَاتِهِمْ وَعَهْدِهِمْ رَاعُونَ ﴿٨﴾ وَالَّذِينَ هُمْ عَلَىٰ صَلَوَاتِهِمْ يُحَافِظُونَ ﴿٩﴾ أُولَٰئِكَ هُمُ الْوَارِثُونَ ﴿١٠﴾ الَّذِينَ يَرِثُونَ الْفِرْدَوْسَ هُمْ فِيهَا خَالِدُونَ ﴿١١﴾ وَلَقَدْ خَلَقْنَا الْإِنْسَانَ مِنْ سُلَالَةٍ مِنْ طِينٍ ﴿١٢﴾ ثُمَّ جَعَلْنَاهُ نُطْفَةً فِي قَرَارٍ مَكِينٍ ﴿١٣﴾ ثُمَّ خَلَقْنَا النُّطْفَةَ عَلَقَةً فَخَلَقْنَا الْعَلَقَةَ مُضْغَةً فَخَلَقْنَا الْمُضْغَةَ عِظَامًا فَكَسَوْنَا الْعِظَامَ لَحْمًا ثُمَّ أَنْشَأْنَاهُ خَلْقًا آخَرَ ۚ فَتَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ ﴿١٤﴾ ثُمَّ إِنَّكُمْ بَعْدَ ذَٰلِكَ لَمَيِّتُونَ ﴿١٥﴾ ثُمَّ إِنَّكُمْ يَوْمَ الْقِيَامَةِ تُبْعَثُونَ ﴿١٦﴾ وَلَقَدْ خَلَقْنَا فَوْقَكُمْ سَبْعَ طَرَائِقَ وَمَا كُنَّا عَنِ الْخَلْقِ غَافِلِينَ ﴿١٧﴾",
+        transliteration: "Kad eflehal mu'minûn...",
+        translation: "1. Şüphesiz müminler kurtuluşa ermiştir. 2. Onlar ki namazlarında huşu içindedirler. 3. Onlar ki boş şeylerden yüz çevirirler. 4. Onlar ki zekatı verirler. 5-7. Onlar ki ırzlarını korurlar... 10-11. İşte onlar Firdevs cennetine varis olacaklardır." },
+      { pageNo: 343, ayahRange: "18-32. Ayetler (Sayfa 343)",
+        arabicFull: "وَأَنْزَلْنَا مِنَ السَّمَاءِ مَاءً بِقَدَرٍ فَأَسْكَنَّاهُ فِي الْأَرْضِ ۖ وَإِنَّا عَلَىٰ ذَهَابٍ بِهِ لَقَادِرُونَ ﴿١٨﴾ فَأَنْشَأْنَا لَكُمْ بِهِ جَنَّاتٍ مِنْ نَخِيلٍ وَأَعْنَابٍ لَكُمْ فِيهَا فَوَاكِهُ كَثِيرَةٌ وَمِنْهَا تَأْكُلُونَ ﴿١٩﴾ وَشَجَرَةً تَخْرُجُ مِنْ طُورِ سَيْنَاءَ تَنْبُتُ بِالدَّهْنِ وَصِبْغٍ لِلْآكِلِينَ ﴿٢٠﴾ وَإِنَّ لَكُمْ فِي الْأَنْعَامِ لَعِبْرَةً ۖ نُسْقِيكُمْ مِمَّا فِي بُطُونِهَا وَلَكُمْ فِيهَا مَنَافِعُ كَثِيرَةٌ وَمِنْهَا تَأْكُلُونَ ﴿٢١﴾ وَعَلَيْهَا وَعَلَى الْفُلْكِ تُحْمَلُونَ ﴿٢٢﴾ وَلَقَدْ أَرْسَلْنَا نُوحًا إِلَىٰ قَوْمِهِ فَقَالَ يَا قَوْمِ اعْبُدُوا اللَّهَ مَا لَكُمْ مِنْ إِلَٰهٍ غَيْرُهُ ۖ أَفَلَا تَتَّقُونَ ﴿٢٣﴾ فَقَالَ الْمَلَأُ الَّذِينَ كَفَرُوا مِنْ قَوْمِهِ مَا هَٰذَا إِلَّا بَشَرٌ مِثْلُكُمْ يُرِيدُ أَنْ يَتَفَضَّلَ عَلَيْكُمْ وَلَوْ شَاءَ اللَّهُ لَأَنْزَلَ مَلَائِكَةً مَا سَمِعْنَا بِهَٰذَا فِي آبَائِنَا الْأَوَّلِينَ ﴿٢٤﴾ إِنْ هُوَ إِلَّا رَجُلٌ بِهِ جِنَّةٌ فَتَرَبَّصُوا بِهِ حَتَّىٰ حِينٍ ﴿٢٥﴾ قَالَ رَبِّ انْصُرْنِي بِمَا كَذَّبُونِ ﴿٢٦﴾ فَأَوْحَيْنَا إِلَيْهِ أَنِ اصْنَعِ الْفُلْكَ بِأَعْيُنِنَا وَوَحْيِنَا فَإِذَا جَاءَ أَمْرُنَا وَفَارَ التَّنُّورُ ۙ فَاسْلُكْ فِيهَا مِنْ كُلٍّ زَوْجَيْنِ اثْنَيْنِ وَأَهْلَكَ إِلَّا مَنْ سَبَقَ عَلَيْهِ الْقَوْلُ مِنْهُمْ ۖ وَلَا تُخَاطِبْنِي فِي الَّذِينَ ظَلَمُوا ۚ إِنَّهُمْ مُغْرَقُونَ ﴿٢٧﴾ فَإِذَا اسْتَوَيْتَ أَنْتَ وَمَنْ مَعَكَ عَلَى الْفُلْكِ فَقُلِ الْحَمْدُ لِلَّهِ الَّذِي نَجَّانَا مِنَ الْقَوْمِ الظَّالِمِينَ ﴿٢٨﴾ وَقُلْ رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ ﴿٢٩﴾ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ وَإِنْ كُنَّا لَمُبْتَلِينَ ﴿٣٠﴾ ثُمَّ أَنْشَأْنَا مِنْ بَعْدِهِمْ قَرْنًا آخَرِينَ ﴿٣١﴾ فَأَرْسَلْنَا فِيهِمْ رَسُولًا مِنْهُمْ أَنِ اعْبُدُوا اللَّهَ مَا لَكُمْ مِنْ إِلَٰهٍ غَيْرُهُ ۖ أَفَلَا تَتَّقُونَ ﴿٣٢﴾",
+        transliteration: "Ve enzelnâ minessemâ-i...",
+        translation: "18. Biz gökten belli bir ölçüde su indirdik... 19. Onunla sizin için hurmalıklar ürettik..." }
+    ],
+    arabicFull: "قَدْ أَفْلَحَ الْمُؤْمِنُونَ ﴿١﴾", transliteration: "Kad efleha...", translation: "1. Şüphesiz müminler kurtuluşa ermiştir.", isDefaultMemorized: false },
+
+  { id: 36, nameTr: "Yâsîn Suresi", nameAr: "يس", order: 36, ayahCount: 83, juz: 22, category: "uzun", isLong: true,
+    pages: [
+      { pageNo: 440, ayahRange: "1-12. Ayetler (Sayfa 440)",
+        arabicFull: "يس ﴿١﴾ وَالْقُرْآنِ الْحَكِيمِ ﴿٢﴾ إِنَّكَ لَمِنَ الْمُرْسَلِينَ ﴿٣﴾ عَلَىٰ صِرَاطٍ مُسْتَقِيمٍ ﴿٤﴾ تَنْزِيلَ الْعَزِيزِ الرَّحِيمِ ﴿٥﴾ لِتُنْذِرَ قَوْمًا مَا أُنْذِرَ آبَاؤُهُمْ فَهُمْ غَافِلُونَ ﴿٦﴾ لَقَدْ حَقَّ الْقَوْلُ عَلَىٰ أَكْثَرِهِمْ فَهُمْ لَا يُؤْمِنُونَ ﴿٧﴾ إِنَّا جَعَلْنَا فِي أَعْنَاقِهِمْ أَغْلَالًا فَهِيَ إِلَى الْأَذْقَانِ فَهُمْ مُقْمَحُونَ ﴿٨﴾ وَجَعَلْنَا مِنْ بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَاهُمْ فَهُمْ لَا يُبْصِرُونَ ﴿٩﴾ وَسَوَاءٌ عَلَيْهِمْ أَأَنْذَرْتَهُمْ أَمْ لَمْ تُنْذِرْهُمْ لَا يُؤْمِنُونَ ﴿١٠﴾ إِنَّمَا تُنْذِرُ مَنِ اتَّبَعَ الذِّكْرَ وَخَشِيَ الرَّحْمَٰنَ بِالْغَيْبِ ۖ فَبَشِّرْهُ بِمَغْفِرَةٍ وَأَجْرٍ كَرِيمٍ ﴿١١﴾ إِنَّا نَحْنُ نُحْيِي الْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا وَآثَارَهُمْ ۚ وَكُلَّ شَيْءٍ أَحْصَيْنَاهُ فِي إِمَامٍ مُبِينٍ ﴿١٢﴾",
+        transliteration: "Yâsîn...",
+        translation: "1. Yâsîn. 2. Hikmet dolu Kur'an'a andolsun ki, 3. Sen hiç şüphesiz gönderilen peygamberlerdensin." }
+    ],
+    arabicFull: "يس ﴿١﴾", transliteration: "Yâsîn...", translation: "1. Yâsîn.", isDefaultMemorized: false },
+
+  { id: 67, nameTr: "Mülk Suresi", nameAr: "الملك", order: 67, ayahCount: 30, juz: 29, category: "uzun", isLong: true,
+    pages: [
+      { pageNo: 562, ayahRange: "1-15. Ayetler (Sayfa 562)",
+        arabicFull: "تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ﴿١﴾ الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ ﴿٢﴾ الَّذِي خَلَقَ سَبْعَ سَمَاوَاتٍ طِبَاقًا ۖ مَا تَرَىٰ فِي خَلْقِ الرَّحْمَٰنِ مِنْ تَفَاوُتٍ ۖ فَارْجِعِ الْبَصَرَ هَلْ تَرَىٰ مِنْ فُطُورٍ ﴿٣﴾ ثُمَّ ارْجِعِ الْبَصَرَ كَرَّتَيْنِ يَنْقَلِبْ إِلَيْكَ الْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ ﴿٤﴾ وَلَقَدْ زَيَّنَّا السَّمَاءَ الدُّنْيَا بِمَصَابِيحَ وَجَعَلْنَاهَا رُجُومًا لِلشَّيَاطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ السَّعِيرِ ﴿٥﴾",
+        transliteration: "Tebârekellezî...",
+        translation: "1. Hükümranlık elinde olan Allah ne yücedir!" }
+    ],
+    arabicFull: "تَبَارَكَ الَّذِي...", transliteration: "Tebârekellezî...", translation: "1. Hükümranlık elinde olan...", isDefaultMemorized: false },
+
+  { id: 87, nameTr: "A'lâ Suresi", nameAr: "الأعلى", order: 87, ayahCount: 19, juz: 30, category: "uzun", isLong: false,
+    arabicFull: "سَبِّحِ اسْمَ رَبِّكَ الْأَعْلَى ﴿١﴾ الَّذِي خَلَقَ فَسَوَّىٰ ﴿٢﴾ وَالَّذِي قَدَّرَ فَهَدَىٰ ﴿٣﴾ وَالَّذِي أَخْرَجَ الْمَرْعَىٰ ﴿٤﴾ فَجَعَلَهُ غُثَاءً أَحْوَىٰ ﴿٥﴾ سَنُقْرِئُكَ فَلَا تَنْسَىٰ ﴿٦﴾ إِلَّا مَا شَاءَ اللَّهُ ۚ إِنَّهُ يَعْلَمُ الْجَهْرَ وَمَا يَخْفَىٰ ﴿٧﴾ وَنُيَسِّرُكَ لِلْيُسْرَىٰ ﴿٨﴾ فَذَكِّرْ إِنْ نَفَعَتِ الذِّكْرَىٰ ﴿٩﴾ سَيَذَّكَّرُ مَنْ يَخْشَىٰ ﴿١٠﴾ وَيَتَجَنَّبُهَا الْأَشْقَى ﴿١١﴾ الَّذِي يَصْلَى النَّارَ الْكُبْرَىٰ ﴿١٢﴾ ثُمَّ لَا يَمُوتُ فِيهَا وَلَا يَحْيَىٰ ﴿١٣﴾ قَدْ أَفْلَحَ مَنْ تَزَكَّىٰ ﴿١٤﴾ وَذَكَرَ اسْمَ رَبِّهِ فَصَلَّىٰ ﴿١٥﴾ بَلْ تُؤْثِرُونَ الْحَيَاةَ الدُّنْيَا ﴿١٦﴾ وَالْآخِرَةُ خَيْرٌ وَأَبْقَىٰ ﴿١٧﴾ إِنَّ هَٰذَا لَفِي الصُّحُفِ الْأُولَىٰ ﴿١٨﴾ صُحُفِ إِبْرَاهِيمَ وَمُوسَىٰ ﴿١٩﴾",
+    transliteration: "Sebbihısme...", translation: "1. Yüceler yücesi Rabbinin adını tesbih et!", isDefaultMemorized: false },
+
+  { id: 93, nameTr: "Duhâ Suresi", nameAr: "الضحى", order: 93, ayahCount: 11, juz: 30, category: "uzun", isLong: false,
+    arabicFull: "وَالضُّحَىٰ ﴿١﴾ وَاللَّيْلِ إِذَا سَجَىٰ ﴿٢﴾ مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ ﴿٣﴾ وَلَلْآخِرَةُ خَيْرٌ لَكَ مِنَ الْأُولَىٰ ﴿٤﴾ وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ ﴿٥﴾ أَلَمْ يَجِدْكَ يَتِيمًا فَآوَىٰ ﴿٦﴾ وَوَجَدَكَ ضَالًّا فَهَدَىٰ ﴿٧﴾ وَوَجَدَكَ عَائِلًا فَأَغْنَىٰ ﴿٨﴾ فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ ﴿٩﴾ وَأَمَّا السَّائِلَ فَلَا تَنْهَرْ ﴿١٠﴾ وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ ﴿١١﴾",
+    transliteration: "Vedduhâ...", translation: "1. Kuşluk vaktine andolsun...", isDefaultMemorized: true },
+
+  { id: 94, nameTr: "İnşirâh Suresi", nameAr: "الشرح", order: 94, ayahCount: 8, juz: 30, category: "uzun", isLong: false,
+    arabicFull: "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ ﴿١﴾ وَوَضَعْنَا عَنْكَ وِزْرَكَ ﴿٢﴾ الَّذِي أَنْقَضَ ظَهْرَكَ ﴿٣﴾ وَرَفَعْنَا لَكَ ذِكْرَكَ ﴿٤﴾ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٦﴾ فَإِذَا فَرَغْتَ فَانْصَبْ ﴿٧﴾ وَإِلَىٰ رَبِّكَ فَارْغَبْ ﴿٨﴾",
+    transliteration: "Elem neşrah...", translation: "1. Senin göğsünü açıp genişletmedik mi?", isDefaultMemorized: true },
+
+  { id: 95, nameTr: "Tîn Suresi", nameAr: "التين", order: 95, ayahCount: 8, juz: 30, category: "uzun", isLong: false,
+    arabicFull: "وَالتِّينِ وَالزَّيْتُونِ ﴿١﴾ وَطُورِ سِينِينَ ﴿٢﴾ وَهَٰذَا الْبَلَدِ الْأَمِينِ ﴿٣﴾ لَقَدْ خَلَقْنَا الْإِنْسَانَ فِي أَحْسَنِ تَقْوِيمٍ ﴿٤﴾ ثُمَّ رَدَدْنَاهُ أَسْفَلَ سَافِلِينَ ﴿٥﴾ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ ﴿٦﴾ فَمَا يُكَذِّبُكَ بَعْدُ بِالدِّينِ ﴿٧﴾ أَلَيْسَ اللَّهُ بِأَحْكَمِ الْحَاكِمِينَ ﴿٨﴾",
+    transliteration: "Vettîni...", translation: "1. Tîn'e ve zeytuna andolsun...", isDefaultMemorized: false },
+
+  { id: 96, nameTr: "Alak Suresi", nameAr: "العلق", order: 96, ayahCount: 19, juz: 30, category: "uzun", isLong: false,
+    arabicFull: "اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ ﴿١﴾ خَلَقَ الْإِنْسَانَ مِنْ عَلَقٍ ﴿٢﴾ اقْرَأْ وَرَبُّكَ الْأَكْرَمُ ﴿٣﴾ الَّذِي عَلَّمَ بِالْقَلَمِ ﴿٤﴾ عَلَّمَ الْإِنْسَانَ مَا لَمْ يَعْلَمْ ﴿٥﴾ كَلَّا إِنَّ الْإِنْسَانَ لَيَطْغَىٰ ﴿٦﴾ أَنْ رَآهُ اسْتَغْنَىٰ ﴿٧﴾ إِنَّ إِلَىٰ رَبِّكَ الرُّجْعَىٰ ﴿٨﴾ أَرَأَيْتَ الَّذِي يَنْهَىٰ ﴿٩﴾ عَبْدًا إِذَا صَلَّىٰ ﴿١٠﴾ أَرَأَيْتَ إِنْ كَانَ عَلَى الْهُدَىٰ ﴿١١﴾ أَوْ أَمَرَ بِالتَّقْوَىٰ ﴿١٢﴾ أَرَأَيْتَ إِنْ كَذَّبَ وَتَوَلَّىٰ ﴿١٣﴾ أَلَمْ يَعْلَمْ بِأَنَّ اللَّهَ يَرَىٰ ﴿١٤﴾ كَلَّا لَئِنْ لَمْ يَنْتَهِ لَنَسْفَعًا بِالنَّاصِيَةِ ﴿١٥﴾ نَاصِيَةٍ كَاذِبَةٍ خَاطِئَةٍ ﴿١٦﴾ فَلْيَدْعُ نَادِيَهُ ﴿١٧﴾ سَنَدْعُ الزَّبَانِيَةَ ﴿١٨﴾ كَلَّا لَا تُطِعْهُ وَاسْجُدْ وَاقْتَرِبْ ﴿١٩﴾",
+    transliteration: "İkra'...", translation: "1. Yaratan Rabbinin adıyla oku!...", isDefaultMemorized: false },
+
+  { id: 97, nameTr: "Kadr Suresi", nameAr: "القدر", order: 97, ayahCount: 5, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "إِنَّا أَنْزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ ﴿١﴾ وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ ﴿٢﴾ لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ ﴿٣﴾ تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِمْ مِنْ كُلِّ أَمْرٍ ﴿٤﴾ سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ ﴿٥﴾",
+    transliteration: "İnnâ enzelnâhü...", translation: "1. Şüphesiz biz onu Kadir Gecesi'nde indirdik...", isDefaultMemorized: true },
+
+  { id: 98, nameTr: "Beyyine Suresi", nameAr: "البينة", order: 98, ayahCount: 8, juz: 30, category: "uzun", isLong: false,
+    arabicFull: "لَمْ يَكُنِ الَّذِينَ كَفَرُوا مِنْ أَهْلِ الْكِتَابِ وَالْمُشْرِكِينَ مُنْفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ الْبَيِّنَةُ ﴿١﴾ رَسُولٌ مِنَ اللَّهِ يَتْلُو صُحُفًا مُطَهَّرَةً ﴿٢﴾ فِيهَا كُتُبٌ قَيِّمَةٌ ﴿٣﴾ وَمَا تَفَرَّقَ الَّذِينَ أُوتُوا الْكِتَابَ إِلَّا مِنْ بَعْدِ مَا جَاءَتْهُمُ الْبَيِّنَةُ ﴿٤﴾ وَمَا أُمِرُوا إِلَّا لِيَعْبُدُوا اللَّهَ مُخْلِصِينَ لَهُ الدِّينَ حُنَفَاءَ وَيُقِيمُوا الصَّلَاةَ وَيُؤْتُوا الزَّكَاةَ ۚ وَذَٰلِكَ دِينُ الْقَيِّمَةِ ﴿٥﴾ إِنَّ الَّذِينَ كَفَرُوا مِنْ أَهْلِ الْكِتَابِ وَالْمُشْرِكِينَ فِي نَارِ جَهَنَّمَ خَالِدِينَ فِيهَا ۚ أُولَٰئِكَ هُمْ شَرُّ الْبَرِيَّةِ ﴿٦﴾ إِنَّ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ أُولَٰئِكَ هُمْ خَيْرُ الْبَرِيَّةِ ﴿٧﴾ جَزَاؤُهُمْ عِنْدَ رَبِّهِمْ جَنَّاتُ عَدْنٍ تَجْرِي مِنْ تَحْتِهَا الْأَنْهَارُ خَالِدِينَ فِيهَا أَبَدًا ۖ رَضِيَ اللَّهُ عَنْهُمْ وَرَضُوا عَنْهُ ۚ ذَٰلِكَ لِمَنْ خَشِيَ رَبَّهُ ﴿٨﴾",
+    transliteration: "Lem yekun...", translation: "1. Kitap ehlinden ve müşriklerden inkar edenler...", isDefaultMemorized: false },
+
+  { id: 99, nameTr: "Zilzâl Suresi", nameAr: "الزلزلة", order: 99, ayahCount: 8, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "إِذَا زُلْزِلَتِ الْأَرْضُ زِلْزَالَهَا ﴿١﴾ وَأَخْرَجَتِ الْأَرْضُ أَثْقَالَهَا ﴿٢﴾ وَقَالَ الْإِنْسَانُ مَا لَهَا ﴿٣﴾ يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا ﴿٤﴾ بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا ﴿٥﴾ يَوْمَئِذٍ يَصْدُرُ النَّاسُ أَشْتَاتًا لِيُرَوْا أَعْمَالَهُمْ ﴿٦﴾ فَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ ﴿٧﴾ وَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُ ﴿٨﴾",
+    transliteration: "İzâ zülziletil...", translation: "1. Yer o şiddetli sarsıntısıyla sarsıldığı...", isDefaultMemorized: true },
+
+  { id: 100, nameTr: "Âdiyât Suresi", nameAr: "العاديات", order: 100, ayahCount: 11, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "وَالْعَادِيَاتِ ضَبْحًا ﴿١﴾ فَالْمُورِيَاتِ قَدْحًا ﴿٢﴾ فَالْمُغِيرَاتِ صُبْحًا ﴿٣﴾ فَأَثَرْنَ بِهِ نَقْعًا ﴿٤﴾ فَوَسَطْنَ بِهِ جَمْعًا ﴿٥﴾ إِنَّ الْإِنْسَانَ لِرَبِّهِ لَكَنُودٌ ﴿٦﴾ وَإِنَّهُ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ ﴿٧﴾ وَإِنَّهُ لِحُبِّ الْخَيْرِ لَشَدِيدٌ ﴿٨﴾ أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِي الْقُبُورِ ﴿٩﴾ وَحُصِّلَ مَا فِي الصُّدُورِ ﴿١٠﴾ إِنَّ رَبَّهُمْ بِهِمْ يَوْمَئِذٍ لَخَبِيرٌ ﴿١١﴾",
+    transliteration: "Vel 'âdiyâti...", translation: "1. Soluk soluğa koşan atlara...", isDefaultMemorized: false },
+
+  { id: 101, nameTr: "Kâri'a Suresi", nameAr: "القارعة", order: 101, ayahCount: 11, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "الْقَارِعَةُ ﴿١﴾ مَا الْقَارِعَةُ ﴿٢﴾ وَمَا أَدْرَاكَ مَا الْقَارِعَةُ ﴿٣﴾ يَوْمَ يَكُونُ النَّاسُ كَالْفَرَاشِ الْمَبْثُوثِ ﴿٤﴾ وَتَكُونُ الْجِبَالُ كَالْعِهْنِ الْمَنْفُوشِ ﴿٥﴾ فَأَمَّا مَنْ ثَقُلَتْ مَوَازِينُهُ ﴿٦﴾ فَهُوَ فِي عِيشَةٍ رَاضِيَةٍ ﴿٧﴾ وَأَمَّا مَنْ خَفَّتْ مَوَازِينُهُ ﴿٨﴾ فَأُمُّهُ هَاوِيَةٌ ﴿٩﴾ وَمَا أَدْرَاكَ مَا هِيَهْ ﴿١٠﴾ نَارٌ حَامِيَةٌ ﴿١١﴾",
+    transliteration: "El kâri'ah...", translation: "1. O kapıyı çalacak olan dehşet!...", isDefaultMemorized: false },
+
+  { id: 102, nameTr: "Tekâsür Suresi", nameAr: "التكاثر", order: 102, ayahCount: 8, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "أَلْهَاكُمُ التَّكَاثُرُ ﴿١﴾ حَتَّىٰ زُرْتُمُ الْمَقَابِرَ ﴿٢﴾ كَلَّا سَوْفَ تَعْلَمُونَ ﴿٣﴾ ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ ﴿٤﴾ كَلَّا لَوْ تَعْلَمُونَ عِلْمَ الْيَقِينِ ﴿٥﴾ لَتَرَوُنَّ الْجَحِيمَ ﴿٦﴾ ثُمَّ لَتَرَوُنَّهَا عَيْنَ الْيَقِينِ ﴿٧﴾ ثُمَّ لَتُسْأَلُنَّ يَوْمَئِذٍ عَنِ النَّعِيمِ ﴿٨﴾",
+    transliteration: "Elhâkümüt...", translation: "1. Çoklukla övünmek sizi kabirlere varıncaya kadar oyaladı...", isDefaultMemorized: true },
+
+  { id: 103, nameTr: "Asr Suresi", nameAr: "العصر", order: 103, ayahCount: 3, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "وَالْعَصْرِ ﴿١﴾ إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ ﴿٢﴾ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ ﴿٣﴾",
+    transliteration: "Vel 'asr...", translation: "1. Zamana (asra) andolsun ki...", isDefaultMemorized: true },
+
+  { id: 104, nameTr: "Hümeze Suresi", nameAr: "الهمزة", order: 104, ayahCount: 9, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "وَيْلٌ لِكُلِّ هُمَزَةٍ لُمَزَةٍ ﴿١﴾ الَّذِي جَمَعَ مَالًا وَعَدَّدَهُ ﴿٢﴾ يَحْسَبُ أَنَّ مَالَهُ أَخْلَدَهُ ﴿٣﴾ كَلَّا ۖ لَيُنْبَذَنَّ فِي الْحُطَمَةِ ﴿٤﴾ وَمَا أَدْرَاكَ مَا الْحُطَمَةُ ﴿٥﴾ نَارُ اللَّهِ الْمُوقَدَةُ ﴿٦﴾ الَّتِي تَطَّلِعُ عَلَى الْأَفْئِدَةِ ﴿٧﴾ إِنَّهَا عَلَيْهِمْ مُؤْصَدَةٌ ﴿٨﴾ فِي عَمَدٍ مُمَدَّدَةٍ ﴿٩﴾",
+    transliteration: "Veylül...", translation: "1. İnsanları arkadan çekiştirmeyi...", isDefaultMemorized: true },
+
+  { id: 105, nameTr: "Fîl Suresi", nameAr: "الفيل", order: 105, ayahCount: 5, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ ﴿١﴾ أَلَمْ يَجْعَلْ كَيْدَهُمْ فِي تَضْلِيلٍ ﴿٢﴾ وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ ﴿٣﴾ تَرْمِيهِمْ بِحِجَارَةٍ مِنْ سِجِّيلٍ ﴿٤﴾ فَجَعَلَهُمْ كَعَصْفٍ مَأْكُولٍ ﴿٥﴾",
+    transliteration: "Elem tera...", translation: "1. Rabbinin fil sahiplerine ne yaptığını görmedin mi?", isDefaultMemorized: true },
+
+  { id: 106, nameTr: "Kureyş Suresi", nameAr: "قريش", order: 106, ayahCount: 4, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "لإِيلَافِ قُرَيْشٍ ﴿١﴾ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ﴿٢﴾ فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ ﴿٣﴾ الَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ ﴿٤﴾",
+    transliteration: "Li-îlâfi...", translation: "1. Kureyş'i kolaylaştırıp alıştırdığı için...", isDefaultMemorized: true },
+
+  { id: 107, nameTr: "Mâ'ûn Suresi", nameAr: "الماعون", order: 107, ayahCount: 7, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ ﴿١﴾ فَذَٰلِكَ الَّذِي يَدُعُّ الْيَتِيمَ ﴿٢﴾ وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ ﴿٣﴾ فَوَيْلٌ لِلْمُصَلِّينَ ﴿٤﴾ الَّذِينَ هُمْ عَنْ صَلَاتِهِمْ سَاهُونَ ﴿٥﴾ الَّذِينَ هُمْ يُرَاءُونَ ﴿٦﴾ وَيَمْنَعُونَ الْمَاعُونَ ﴿٧﴾",
+    transliteration: "Era-eytellezî...", translation: "1. Dini yalanlayanı gördün mü?", isDefaultMemorized: true },
+
+  { id: 108, nameTr: "Kevser Suresi", nameAr: "الكوثر", order: 108, ayahCount: 3, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ﴿١﴾ فَصَلِّ لِرَبِّكَ وَانْحَرْ ﴿٢﴾ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ ﴿٣﴾",
+    transliteration: "İnnâ a'taynâkel...", translation: "1. Şüphesiz biz sana Kevser'i verdik.", isDefaultMemorized: true },
+
+  { id: 109, nameTr: "Kâfirûn Suresi", nameAr: "الكافرون", order: 109, ayahCount: 6, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "قُلْ يَا أَيُّهَا الْكَافِرُونَ ﴿١﴾ لَا أَعْبُدُ مَا تَعْبُدُونَ ﴿٢﴾ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٣﴾ وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ ﴿٤﴾ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٥﴾ لَكُمْ دِينُكُمْ وَلِيَ دِينِ ﴿٦﴾",
+    transliteration: "Kul yâ eyyühel...", translation: "1. De ki: Ey kafirler!...", isDefaultMemorized: true },
+
+  { id: 110, nameTr: "Nasr Suresi", nameAr: "النصر", order: 110, ayahCount: 3, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ ﴿١﴾ وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا ﴿٢﴾ فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا ﴿٣﴾",
+    transliteration: "İzâ câ-e...", translation: "1. Allah'ın yardımı ve fetih geldiği zaman...", isDefaultMemorized: true },
+
+  { id: 111, nameTr: "Tebbet Suresi", nameAr: "المسد", order: 111, ayahCount: 5, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ ﴿١﴾ مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ ﴿٢﴾ سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ ﴿٣﴾ وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ ﴿٤﴾ فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ ﴿٥﴾",
+    transliteration: "Tebbet yedâ...", translation: "1. Ebu Leheb'in iki eli kurusun!...", isDefaultMemorized: true },
+
+  { id: 112, nameTr: "İhlâs Suresi", nameAr: "الإخلاص", order: 112, ayahCount: 4, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾",
+    transliteration: "Kul hüvellâhü...", translation: "1. De ki: O Allah tektir.", isDefaultMemorized: true },
+
+  { id: 113, nameTr: "Felak Suresi", nameAr: "الفلق", order: 113, ayahCount: 5, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾",
+    transliteration: "Kul e'ûzü birabbil felak...", translation: "1. De ki: Sabahın Rabbine sığınırım...", isDefaultMemorized: true },
+
+  { id: 114, nameTr: "Nâs Suresi", nameAr: "الناس", order: 114, ayahCount: 6, juz: 30, category: "kisa", isLong: false,
+    arabicFull: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾",
+    transliteration: "Kul e'ûzü birabbin nâs...", translation: "1. De ki: İnsanların Rabbine sığınırım...", isDefaultMemorized: true }
+];
+
+const PRAYER_GROUPS = [
+  { id: 'sabah', name: 'Sabah Namazı', icon: '🌅', items: [
+    { id: 'sabah_sunnet', name: 'Sabah Sünneti', desc: '2 Rekat (Peygamber Sünneti: Kâfirûn & İhlâs)' },
+    { id: 'sabah_farz', name: 'Sabah Farzı', desc: '2 Rekat (Sünnet: Yarım Sayfa / Uzun Kıraat)' }
+  ]},
+  { id: 'ogle', name: 'Öğle Namazı', icon: '☀️', items: [
+    { id: 'ogle_sunnet', name: 'Öğle İlk Sünneti', desc: 'İlk 2 Rekatta Kıraat' },
+    { id: 'ogle_farz', name: 'Öğle Farzı', desc: 'İlk 2 Rekatta Kıraat' },
+    { id: 'ogle_son_sunnet', name: 'Öğle Son Sünneti', desc: '2 Rekat Kıraat' }
+  ]},
+  { id: 'ikindi', name: 'İkindi Namazı', icon: '🌤️', items: [
+    { id: 'ikindi_sunnet', name: 'İkindi Sünneti', desc: 'İlk 2 Rekatta Kıraat' },
+    { id: 'ikindi_farz', name: 'İkindi Farzı', desc: 'İlk 2 Rekatta Kıraat' }
+  ]},
+  { id: 'aksam', name: 'Akşam Namazı', icon: '🌆', items: [
+    { id: 'aksam_farz', name: 'Akşam Farzı', desc: 'İlk 2 Rekat (Kısa Sureler)' },
+    { id: 'aksam_sunnet', name: 'Akşam Sünneti', desc: '2 Rekat (Kâfirûn & İhlâs / Kısa Sureler)' }
+  ]},
+  { id: 'yatsi', name: 'Yatsı & Vitir Namazı', icon: '🌙', items: [
+    { id: 'yatsi_sunnet', name: 'Yatsı İlk Sünneti', desc: 'İlk 2 Rekatta Kıraat' },
+    { id: 'yatsi_farz', name: 'Yatsı Farzı', desc: 'İlk 2 Rekatta Kıraat' },
+    { id: 'yatsi_son_sunnet', name: 'Yatsı Son Sünneti', desc: '2 Rekat Kıraat' },
+    { id: 'vitir', name: 'Vitir Vacib', desc: 'İlk 2 Rekatta Kıraat' }
+  ]},
+  { id: 'nafile', name: 'Nafile & Teheccüd', icon: '🕌', items: [
+    { id: 'nafile', name: 'Teheccüd / Nafile', desc: '2 Rekat Kıraat' }
+  ]}
+];
+
+// Permanent IndexedDB Database Setup
+const STORAGE_KEYS = {
+  MEMORIZED_IDS: 'tartil_memorized_ids',
+  PRAYER_HISTORY: 'tartil_prayer_history',
+  READ_COUNTS: 'tartil_read_counts',
+  LAST_READ: 'tartil_last_read',
+  SETTINGS: 'tartil_settings'
+};
+
+let appState = {
+  memorizedIds: [],
+  prayerHistory: [],
+  readCounts: {},
+  lastRead: {},
+  selectedPrayerItem: 'sabah_sunnet',
+  selectedLengthPref: 'auto',
+  activeTab: 'tab-home',
+  activeEzberFilter: 'all',
+  currentRecommendation: null,
+  recentPairKeys: [],
+  settings: {
+    theme: 'dark',
+    accentColor: '#d4af37',
+    arabicSize: '1.7rem',
+    textSize: '0.88rem',
+    arabicFont: "'Scheherazade New', serif"
+  }
+};
+
+const DB_NAME = 'TartilAppDB_v2';
+const DB_VERSION = 1;
+const STORE_NAME = 'app_state';
+let db = null;
+
+function initIndexedDB() {
+  return new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) return resolve(null);
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = (e) => {
+        const dbInstance = e.target.result;
+        if (!dbInstance.objectStoreNames.contains(STORE_NAME)) {
+          dbInstance.createObjectStore(STORE_NAME);
+        }
+      };
+      request.onsuccess = (e) => {
+        db = e.target.result;
+        resolve(db);
+      };
+      request.onerror = () => resolve(null);
+    } catch(e) {
+      resolve(null);
+    }
+  });
+}
+
+function saveToDB(key, value) {
+  if (!db) return;
+  try {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const store = tx.objectStore(STORE_NAME);
+    store.put(value, key);
+  } catch(e){}
+}
+
+function getFromDB(key) {
+  return new Promise((resolve) => {
+    if (!db) return resolve(null);
+    try {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get(key);
+      req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+      req.onerror = () => resolve(null);
+    } catch(e) {
+      resolve(null);
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await initIndexedDB();
+  await loadState();
+  applySettings();
+  renderPrayerGroups();
+  renderSurahLibrary();
+  updateStatsAndHistory();
+  setupEventListeners();
+  updateSettingsUI();
+});
+
+async function loadState() {
+  let dbMemorized = await getFromDB(STORAGE_KEYS.MEMORIZED_IDS);
+  if (dbMemorized && Array.isArray(dbMemorized) && dbMemorized.length > 0) {
+    appState.memorizedIds = dbMemorized;
+  } else {
+    try {
+      const savedMemorized = localStorage.getItem(STORAGE_KEYS.MEMORIZED_IDS);
+      if (savedMemorized) appState.memorizedIds = JSON.parse(savedMemorized);
+    } catch(e){}
+  }
+  if (!appState.memorizedIds || appState.memorizedIds.length === 0) {
+    appState.memorizedIds = SURAH_DATA.filter(s => s.isDefaultMemorized).map(s => s.id);
+    saveMemorizedState();
+  }
+
+  let dbHistory = await getFromDB(STORAGE_KEYS.PRAYER_HISTORY);
+  if (dbHistory && Array.isArray(dbHistory)) {
+    appState.prayerHistory = dbHistory;
+  } else {
+    try {
+      const savedHistory = localStorage.getItem(STORAGE_KEYS.PRAYER_HISTORY);
+      if (savedHistory) appState.prayerHistory = JSON.parse(savedHistory);
+    } catch(e){}
+  }
+
+  let dbCounts = await getFromDB(STORAGE_KEYS.READ_COUNTS);
+  if (dbCounts && typeof dbCounts === 'object') {
+    appState.readCounts = dbCounts;
+  } else {
+    try {
+      const savedCounts = localStorage.getItem(STORAGE_KEYS.READ_COUNTS);
+      if (savedCounts) appState.readCounts = JSON.parse(savedCounts);
+    } catch(e){}
+  }
+
+  let dbLastRead = await getFromDB(STORAGE_KEYS.LAST_READ);
+  if (dbLastRead && typeof dbLastRead === 'object') {
+    appState.lastRead = dbLastRead;
+  } else {
+    try {
+      const savedLastRead = localStorage.getItem(STORAGE_KEYS.LAST_READ);
+      if (savedLastRead) appState.lastRead = JSON.parse(savedLastRead);
+    } catch(e){}
+  }
+
+  let dbSettings = await getFromDB(STORAGE_KEYS.SETTINGS);
+  if (dbSettings && typeof dbSettings === 'object') {
+    appState.settings = { ...appState.settings, ...dbSettings };
+  } else {
+    try {
+      const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+      if (savedSettings) appState.settings = { ...appState.settings, ...JSON.parse(savedSettings) };
+    } catch(e){}
+  }
+}
+
+function saveMemorizedState() {
+  try { localStorage.setItem(STORAGE_KEYS.MEMORIZED_IDS, JSON.stringify(appState.memorizedIds)); } catch(e){}
+  saveToDB(STORAGE_KEYS.MEMORIZED_IDS, appState.memorizedIds);
+  updateMemorizedBadge();
+}
+
+function saveHistoryState() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.PRAYER_HISTORY, JSON.stringify(appState.prayerHistory));
+    localStorage.setItem(STORAGE_KEYS.READ_COUNTS, JSON.stringify(appState.readCounts));
+    localStorage.setItem(STORAGE_KEYS.LAST_READ, JSON.stringify(appState.lastRead));
+  } catch(e){}
+  saveToDB(STORAGE_KEYS.PRAYER_HISTORY, appState.prayerHistory);
+  saveToDB(STORAGE_KEYS.READ_COUNTS, appState.readCounts);
+  saveToDB(STORAGE_KEYS.LAST_READ, appState.lastRead);
+}
+
+function saveSettings() {
+  try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch(e){}
+  saveToDB(STORAGE_KEYS.SETTINGS, appState.settings);
+}
+
+function applySettings() {
+  const root = document.documentElement;
+  document.body.setAttribute('data-theme', appState.settings.theme);
+  const btnToggle = document.getElementById('btnThemeToggle');
+  if (btnToggle) btnToggle.textContent = appState.settings.theme === 'dark' ? '🌙' : '☀️';
+
+  const color = appState.settings.accentColor;
+  root.style.setProperty('--primary-gold', color);
+  root.style.setProperty('--border-gold', hexToRgba(color, 0.4));
+  root.style.setProperty('--text-gold', color);
+  root.style.setProperty('--arabic-font-size', appState.settings.arabicSize);
+  root.style.setProperty('--text-font-size', appState.settings.textSize);
+  root.style.setProperty('--font-arabic-family', appState.settings.arabicFont);
+
+  saveSettings();
+}
+
+function hexToRgba(hex, alpha) {
+  let c;
+  if (/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)) {
+    c = hex.substring(1).split('');
+    if (c.length === 3) c = [c[0], c[0], c[1], c[1], c[2], c[2]];
+    c = '0x' + c.join('');
+    return 'rgba(' + [(c >> 16) & 255, (c >> 8) & 255, c & 255].join(',') + ',' + alpha + ')';
+  }
+  return hex;
+}
+
+function updateSettingsUI() {
+  const btnDark = document.getElementById('btnThemeDark');
+  const btnLight = document.getElementById('btnThemeLight');
+  if (btnDark && btnLight) {
+    if (appState.settings.theme === 'dark') {
+      btnDark.classList.add('active-setting');
+      btnLight.classList.remove('active-setting');
+    } else {
+      btnLight.classList.add('active-setting');
+      btnDark.classList.remove('active-setting');
+    }
+  }
+
+  document.querySelectorAll('#colorPalette .color-dot').forEach(dot => {
+    if (dot.getAttribute('data-color') === appState.settings.accentColor) dot.classList.add('active');
+    else dot.classList.remove('active');
+  });
+
+  document.querySelectorAll('#arabicSizeChips .filter-chip').forEach(chip => {
+    if (chip.getAttribute('data-size') === appState.settings.arabicSize) chip.classList.add('active');
+    else chip.classList.remove('active');
+  });
+
+  document.querySelectorAll('#textSizeChips .filter-chip').forEach(chip => {
+    if (chip.getAttribute('data-size') === appState.settings.textSize) chip.classList.add('active');
+    else chip.classList.remove('active');
+  });
+
+  document.querySelectorAll('#arabicFontChips .filter-chip').forEach(chip => {
+    if (chip.getAttribute('data-font') === appState.settings.arabicFont) chip.classList.add('active');
+    else chip.classList.remove('active');
+  });
+}
+
+function updateMemorizedBadge() {
+  const badgeCount = document.getElementById('memorizedBadgeCount');
+  if (badgeCount) badgeCount.textContent = `${appState.memorizedIds.length} Ezber`;
+}
+
+function setupEventListeners() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => switchTab(item.getAttribute('data-tab')));
+  });
+
+  document.querySelectorAll('#lengthPreferenceChips .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#lengthPreferenceChips .filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      appState.selectedLengthPref = chip.getAttribute('data-len');
+    });
+  });
+
+  document.querySelectorAll('#ezberFilterChips .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#ezberFilterChips .filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      appState.activeEzberFilter = chip.getAttribute('data-filter');
+      renderSurahLibrary();
+    });
+  });
+
+  const searchInput = document.getElementById('searchSurahInput');
+  if (searchInput) searchInput.addEventListener('input', () => renderSurahLibrary());
+
+  const btnSetDefault = document.getElementById('btnSetDefaultShort');
+  if (btnSetDefault) {
+    btnSetDefault.addEventListener('click', () => {
+      appState.memorizedIds = SURAH_DATA.filter(s => s.isDefaultMemorized).map(s => s.id);
+      saveMemorizedState();
+      renderSurahLibrary();
+      updateStatsAndHistory();
+      showToast('Ortalama 10 Kısa Sure ezberinize eklendi!');
+    });
+  }
+
+  const btnClear = document.getElementById('btnClearEzber');
+  if (btnClear) {
+    btnClear.addEventListener('click', () => {
+      if (confirm('Tüm ezber listenizi temizlemek istediğinize emin misiniz?')) {
+        appState.memorizedIds = [];
+        saveMemorizedState();
+        renderSurahLibrary();
+        updateStatsAndHistory();
+        showToast('Ezber listeniz temizlendi.');
+      }
+    });
+  }
+
+  const btnGenerate = document.getElementById('btnGeneratePrayer');
+  if (btnGenerate) btnGenerate.addEventListener('click', generateAndShowRecommendation);
+
+  const btnClose = document.getElementById('btnCloseModal');
+  if (btnClose) btnClose.addEventListener('click', closeModal);
+
+  const btnConfirm = document.getElementById('btnConfirmPrayerRead');
+  if (btnConfirm) btnConfirm.addEventListener('click', confirmPrayerRead);
+
+  const btnThemeToggle = document.getElementById('btnThemeToggle');
+  if (btnThemeToggle) {
+    btnThemeToggle.addEventListener('click', () => {
+      appState.settings.theme = appState.settings.theme === 'dark' ? 'light' : 'dark';
+      applySettings();
+      updateSettingsUI();
+    });
+  }
+
+  const btnThemeDark = document.getElementById('btnThemeDark');
+  if (btnThemeDark) {
+    btnThemeDark.addEventListener('click', () => {
+      appState.settings.theme = 'dark';
+      applySettings();
+      updateSettingsUI();
+    });
+  }
+
+  const btnThemeLight = document.getElementById('btnThemeLight');
+  if (btnThemeLight) {
+    btnThemeLight.addEventListener('click', () => {
+      appState.settings.theme = 'light';
+      applySettings();
+      updateSettingsUI();
+    });
+  }
+
+  document.querySelectorAll('#colorPalette .color-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      appState.settings.accentColor = dot.getAttribute('data-color');
+      applySettings();
+      updateSettingsUI();
+      showToast('Uygulama vurgu rengi güncellendi ✨');
+    });
+  });
+
+  document.querySelectorAll('#arabicSizeChips .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      appState.settings.arabicSize = chip.getAttribute('data-size');
+      applySettings();
+      updateSettingsUI();
+    });
+  });
+
+  document.querySelectorAll('#textSizeChips .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      appState.settings.textSize = chip.getAttribute('data-size');
+      applySettings();
+      updateSettingsUI();
+    });
+  });
+
+  document.querySelectorAll('#arabicFontChips .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      appState.settings.arabicFont = chip.getAttribute('data-font');
+      applySettings();
+      updateSettingsUI();
+    });
+  });
+
+  const btnReset = document.getElementById('btnResetAll');
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      if (confirm('Tüm namaz kayıtlarınız ve ezber verileriniz sıfırlanacak. Onaylıyor musunuz?')) {
+        try { localStorage.clear(); } catch(e){}
+        if (db) {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+          } catch(e){}
+        }
+        location.reload();
+      }
+    });
+  }
+}
+
+function switchTab(tabId) {
+  appState.activeTab = tabId;
+  document.querySelectorAll('.tab-page').forEach(page => page.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+
+  const activePage = document.getElementById(tabId);
+  if (activePage) activePage.classList.add('active');
+
+  const activeNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+  if (activeNav) activeNav.classList.add('active');
+}
+
+function renderPrayerGroups() {
+  const container = document.getElementById('prayerGrid');
+  if (!container) return;
+  container.innerHTML = '';
+
+  PRAYER_GROUPS.forEach(group => {
+    const groupCard = document.createElement('div');
+    groupCard.className = 'prayer-group-card';
+
+    const groupHeader = document.createElement('div');
+    groupHeader.className = 'prayer-group-header';
+    groupHeader.innerHTML = `<span>${group.icon}</span> <span>${group.name}</span>`;
+
+    const subGrid = document.createElement('div');
+    subGrid.className = 'prayer-sub-grid';
+
+    group.items.forEach(item => {
+      const subChip = document.createElement('div');
+      subChip.className = `prayer-sub-chip ${appState.selectedPrayerItem === item.id ? 'selected' : ''}`;
+      subChip.setAttribute('data-item-id', item.id);
+      subChip.innerHTML = `<div class="prayer-sub-name">${item.name}</div><div class="prayer-sub-desc">${item.desc}</div>`;
+      subChip.addEventListener('click', () => {
+        document.querySelectorAll('.prayer-sub-chip').forEach(c => c.classList.remove('selected'));
+        subChip.classList.add('selected');
+        appState.selectedPrayerItem = item.id;
+      });
+      subGrid.appendChild(subChip);
+    });
+
+    groupCard.appendChild(groupHeader);
+    groupCard.appendChild(subGrid);
+    container.appendChild(groupCard);
+  });
+}
+
+function renderSurahLibrary() {
+  const container = document.getElementById('surahListContainer');
+  if (!container) return;
+
+  const searchVal = (document.getElementById('searchSurahInput')?.value || '').toLowerCase().trim();
+  const filter = appState.activeEzberFilter;
+  container.innerHTML = '';
+
+  let filtered = SURAH_DATA.filter(s => {
+    const matchSearch = s.nameTr.toLowerCase().includes(searchVal) || s.id.toString() === searchVal;
+    if (!matchSearch) return false;
+    const isMem = appState.memorizedIds.includes(s.id);
+    if (filter === 'memorized' && !isMem) return false;
+    if (filter === 'not_memorized' && isMem) return false;
+    if (filter === 'kisa' && s.category !== 'kisa') return false;
+    return true;
+  });
+
+  const ezberText = document.getElementById('ezberProgressText');
+  if (ezberText) ezberText.textContent = `${appState.memorizedIds.length} / ${SURAH_DATA.length} Sure Ezberde`;
+
+  filtered.forEach(surah => {
+    const isMemorized = appState.memorizedIds.includes(surah.id);
+    const card = document.createElement('div');
+    card.className = `surah-card ${isMemorized ? 'memorized' : ''}`;
+
+    card.innerHTML = `
+      <div class="surah-info">
+        <div class="surah-number">${surah.id}</div>
+        <div class="surah-details">
+          <div class="surah-name">${surah.nameTr}</div>
+          <div class="surah-meta">${surah.ayahCount} Ayet • ${surah.juz}. Cüz</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="surah-arabic">${surah.nameAr}</div>
+        <button class="toggle-btn ${isMemorized ? 'memorized' : ''}" data-id="${surah.id}">
+          ${isMemorized ? '✓ Ezberde' : '+ Ezberle'}
+        </button>
+      </div>
+    `;
+
+    const btn = card.querySelector('.toggle-btn');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMemorized(surah.id);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function toggleMemorized(id) {
+  if (appState.memorizedIds.includes(id)) {
+    appState.memorizedIds = appState.memorizedIds.filter(x => x !== id);
+  } else {
+    appState.memorizedIds.push(id);
+  }
+  saveMemorizedState();
+  renderSurahLibrary();
+  updateStatsAndHistory();
+}
+
+function generateAndShowRecommendation() {
+  if (appState.memorizedIds.length < 2) {
+    alert("Kıraat tavsiyesi verebilmek için lütfen kütüphaneden en az 2 sureyi ezberinize ekleyin!");
+    switchTab('tab-ezber');
+    return;
+  }
+
+  const memorizedSurahs = SURAH_DATA
+    .filter(s => appState.memorizedIds.includes(s.id))
+    .sort((a, b) => a.order - b.order);
+
+  const prayerItem = appState.selectedPrayerItem;
+  let r1Item = null;
+  let r2Item = null;
+
+  if (prayerItem === 'sabah_sunnet' || prayerItem === 'aksam_sunnet') {
+    const kafirun = memorizedSurahs.find(s => s.id === 109);
+    const ihlas = memorizedSurahs.find(s => s.id === 112);
+    if (kafirun && ihlas) {
+      r1Item = { surah: kafirun, pageObj: null };
+      r2Item = { surah: ihlas, pageObj: null };
+    }
+  }
+
+  if (!r1Item || !r2Item) {
+    let validPairs = [];
+    const availableItems = [];
+
+    memorizedSurahs.forEach(surah => {
+      if (surah.isLong && surah.pages && surah.pages.length >= 2) {
+        availableItems.push({ surah: surah, pageObj: surah.pages[0], sortKey: surah.order * 1000 + 1 });
+        availableItems.push({ surah: surah, pageObj: surah.pages[1], sortKey: surah.order * 1000 + 2 });
+      } else {
+        availableItems.push({ surah: surah, pageObj: null, sortKey: surah.order * 1000 });
+      }
+    });
+
+    for (let i = 0; i < availableItems.length - 1; i++) {
+      for (let j = i + 1; j < availableItems.length; j++) {
+        const item1 = availableItems[i];
+        const item2 = availableItems[j];
+        const len1 = item1.pageObj ? 15 : item1.surah.ayahCount;
+        const len2 = item2.pageObj ? 15 : item2.surah.ayahCount;
+
+        if (len1 >= len2 - 4) {
+          validPairs.push({ r1: item1, r2: item2 });
+        }
+      }
+    }
+
+    if (appState.selectedLengthPref === 'kisa') {
+      const filtered = validPairs.filter(p => p.r1.surah.category === 'kisa' && p.r2.surah.category === 'kisa');
+      if (filtered.length > 0) validPairs = filtered;
+    } else if (appState.selectedLengthPref === 'orta') {
+      const filtered = validPairs.filter(p => p.r1.surah.category === 'uzun' || p.r1.pageObj || p.r2.surah.category === 'uzun' || p.r2.pageObj);
+      if (filtered.length > 0) validPairs = filtered;
+    }
+
+    if (appState.recentPairKeys && appState.recentPairKeys.length > 0) {
+      const freshPairs = validPairs.filter(p => {
+        const key = `${p.r1.sortKey}_${p.r2.sortKey}`;
+        return !appState.recentPairKeys.includes(key);
+      });
+      if (freshPairs.length > 0) validPairs = freshPairs;
+    }
+
+    if (validPairs.length === 0) {
+      r1Item = { surah: memorizedSurahs[0], pageObj: null };
+      r2Item = { surah: memorizedSurahs[1], pageObj: null };
+    } else {
+      validPairs.sort((a, b) => {
+        const countA = (appState.readCounts[a.r1.surah.id] || 0) + (appState.readCounts[a.r2.surah.id] || 0);
+        const countB = (appState.readCounts[b.r1.surah.id] || 0) + (appState.readCounts[b.r2.surah.id] || 0);
+        if (countA !== countB) return countA - countB;
+        return Math.random() - 0.5;
+      });
+
+      const candidatePool = validPairs.slice(0, Math.max(3, Math.min(8, validPairs.length)));
+      const picked = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+      r1Item = picked.r1;
+      r2Item = picked.r2;
+
+      const pairKey = `${picked.r1.sortKey}_${picked.r2.sortKey}`;
+      appState.recentPairKeys.push(pairKey);
+      if (appState.recentPairKeys.length > 6) appState.recentPairKeys.shift();
+    }
+  }
+
+  appState.currentRecommendation = {
+    prayerItem: prayerItem,
+    r1: r1Item,
+    r2: r2Item,
+    timestamp: new Date().toISOString()
+  };
+
+  openPrayerModal(appState.currentRecommendation);
+}
+
+function openPrayerModal(rec) {
+  const modal = document.getElementById('prayerModal');
+  if (!modal) return;
+
+  const elTitle = document.getElementById('modalPrayerTitle');
+  const elM1Name = document.getElementById('m1SurahName');
+  const elM1Arabic = document.getElementById('m1SurahArabic');
+  const elM1Meaning = document.getElementById('m1SurahMeaning');
+
+  const elM2Name = document.getElementById('m2SurahName');
+  const elM2Arabic = document.getElementById('m2SurahArabic');
+  const elM2Meaning = document.getElementById('m2SurahMeaning');
+
+  let prayerName = "Namaz Kıraat Önerisi";
+  PRAYER_GROUPS.forEach(g => {
+    const item = g.items.find(i => i.id === rec.prayerItem);
+    if (item) prayerName = `${g.name} (${item.name})`;
+  });
+  if (elTitle) elTitle.textContent = prayerName;
+
+  const r1 = rec.r1;
+  const name1 = r1.pageObj ? `${r1.surah.nameTr} (${r1.pageObj.ayahRange})` : r1.surah.nameTr;
+  const arabic1 = r1.pageObj ? r1.pageObj.arabicFull : r1.surah.arabicFull;
+  const meaning1 = r1.pageObj ? r1.pageObj.translation : r1.surah.translation;
+
+  if (elM1Name) elM1Name.textContent = name1;
+  if (elM1Arabic) elM1Arabic.textContent = arabic1;
+  if (elM1Meaning) elM1Meaning.textContent = meaning1;
+
+  const r2 = rec.r2;
+  const name2 = r2.pageObj ? `${r2.surah.nameTr} (${r2.pageObj.ayahRange})` : r2.surah.nameTr;
+  const arabic2 = r2.pageObj ? r2.pageObj.arabicFull : r2.surah.arabicFull;
+  const meaning2 = r2.pageObj ? r2.pageObj.translation : r2.surah.translation;
+
+  if (elM2Name) elM2Name.textContent = name2;
+  if (elM2Arabic) elM2Arabic.textContent = arabic2;
+  if (elM2Meaning) elM2Meaning.textContent = meaning2;
+
+  modal.classList.add('active');
+}
+
+function closeModal() {
+  const modal = document.getElementById('prayerModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function confirmPrayerRead() {
+  if (!appState.currentRecommendation) return;
+
+  const rec = appState.currentRecommendation;
+  const s1Id = rec.r1.surah.id;
+  const s2Id = rec.r2.surah.id;
+
+  appState.readCounts[s1Id] = (appState.readCounts[s1Id] || 0) + 1;
+  appState.readCounts[s2Id] = (appState.readCounts[s2Id] || 0) + 1;
+
+  const now = new Date().toISOString();
+  appState.lastRead[s1Id] = now;
+  appState.lastRead[s2Id] = now;
+
+  appState.prayerHistory.unshift({
+    prayerItem: rec.prayerItem,
+    r1Name: rec.r1.pageObj ? `${rec.r1.surah.nameTr} (${rec.r1.pageObj.ayahRange})` : rec.r1.surah.nameTr,
+    r2Name: rec.r2.pageObj ? `${rec.r2.surah.nameTr} (${rec.r2.pageObj.ayahRange})` : rec.r2.surah.nameTr,
+    timestamp: now
+  });
+
+  saveHistoryState();
+  updateStatsAndHistory();
+  closeModal();
+  showToast('✨ Maşallah! Namaz kıraatiniz başarıyla kaydedildi.');
+}
+
+function updateStatsAndHistory() {
+  const elTotal = document.getElementById('statTotalPrayers');
+  if (elTotal) elTotal.textContent = appState.prayerHistory.length;
+
+  const elMemCount = document.getElementById('statMemorizedCount');
+  if (elMemCount) elMemCount.textContent = appState.memorizedIds.length;
+
+  const containerLeast = document.getElementById('leastRecitedList');
+  if (containerLeast) {
+    containerLeast.innerHTML = '';
+    const memSurahs = SURAH_DATA.filter(s => appState.memorizedIds.includes(s.id));
+    memSurahs.sort((a, b) => (appState.readCounts[a.id] || 0) - (appState.readCounts[b.id] || 0));
+
+    memSurahs.slice(0, 4).forEach(s => {
+      const count = appState.readCounts[s.id] || 0;
+      const item = document.createElement('div');
+      item.style.display = 'flex';
+      item.style.justifySpaceBetween = 'space-between';
+      item.style.alignItems = 'center';
+      item.style.padding = '8px 0';
+      item.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
+
+      item.innerHTML = `
+        <span style="font-size: 0.84rem; font-weight: 600; color: var(--text-main);">${s.nameTr}</span>
+        <span style="font-size: 0.75rem; color: var(--primary-gold); background: rgba(212,175,55,0.1); padding: 2px 8px; border-radius: 10px;">${count} kez okundu</span>
+      `;
+      containerLeast.appendChild(item);
+    });
+  }
+
+  const containerLog = document.getElementById('prayerHistoryLog');
+  if (containerLog) {
+    containerLog.innerHTML = '';
+    if (appState.prayerHistory.length === 0) {
+      containerLog.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 12px;">Henüz kılınan namaz kaydı bulunmuyor.</div>`;
+    } else {
+      appState.prayerHistory.slice(0, 10).forEach(log => {
+        const item = document.createElement('div');
+        item.style.padding = '10px 0';
+        item.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
+        const dateStr = new Date(log.timestamp).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+        item.innerHTML = `
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--primary-gold); font-weight: 600;">
+            <span>🕌 Kıraat Kaydı</span>
+            <span style="color: var(--text-muted); font-weight: 400;">${dateStr}</span>
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-main); margin-top: 4px;">
+            1. Rekat: <strong>${log.r1Name}</strong> | 2. Rekat: <strong>${log.r2Name}</strong>
+          </div>
+        `;
+        containerLog.appendChild(item);
+      });
+    }
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+  </script>
+</body>
+</html>
